@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dent Doctor Randburg — Tow-In Register</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23e94560'/><text x='16' y='22' text-anchor='middle' fill='white' font-family='Arial Black' font-size='14' font-weight='900'>DD</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#fff;--bg2:#fdf2f4;--card:#fff5f7;
+  --border:rgba(0,0,0,.08);--border-h:rgba(0,0,0,.16);
+  --t1:#1a1a2e;--t2:#555566;--tm:#999aab;
+  --accent:#e94560;--ps:#fdf2f4;--pm:#fce8ed;--pst:#f9d0d8;
+  --mono:'IBM Plex Mono',monospace;--head:'Archivo Black',sans-serif;--body:'DM Sans',sans-serif;
+  --c-purple:#7c3aed;--bg-purple:#e8dbff;--t-purple:#5b21b6;
+  --c-blue:#2563eb;--bg-blue:#d4e4ff;--t-blue:#1e40af;
+  --c-pink:#db2777;--bg-pink:#fce0ef;--t-pink:#9d174d;
+  --c-yellow:#b45309;--bg-yellow:#fef0c7;--t-yellow:#78350f;
+  --c-green:#16a34a;--bg-green:#d1fae5;--t-green:#065f46;
+  --c-red:#dc2626;--bg-red:#fecaca;--t-red:#991b1b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--body);background:var(--bg);color:var(--t1);min-height:100vh;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:3px;}
+
+#login-screen{display:flex;min-height:100vh;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff 0%,var(--ps) 100%);}
+.login-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:40px;width:380px;box-shadow:0 20px 60px rgba(0,0,0,.08);text-align:center;}
+.login-logo{width:56px;height:56px;background:var(--accent);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:22px;color:#fff;margin:0 auto 16px;box-shadow:0 4px 16px rgba(233,69,96,.25);}
+.login-title{font-family:var(--head);font-size:16px;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px;}
+.login-sub{font-size:12px;color:var(--tm);margin-bottom:24px;}
+.login-err{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:12px;display:none;}
+.login-err.show{display:block;}
+.login-field{margin-bottom:14px;text-align:left;}
+.login-field label{display:block;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--tm);margin-bottom:4px;font-family:var(--mono);}
+.login-field input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:var(--body);outline:none;}
+.login-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(233,69,96,.08);}
+
+.btn{padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1px;transition:all .2s;display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;}
+.btn-p{background:var(--accent);color:#fff;width:100%;justify-content:center;padding:11px;font-size:12px;}.btn-p:hover{background:#d63b54;}
+.btn-s{background:#fff;color:var(--t2);border:1px solid var(--border);}.btn-s:hover{border-color:var(--accent);color:var(--accent);}
+.btn-imp{background:rgba(6,182,212,.08);color:#0891b2;border:1px solid rgba(6,182,212,.25);}
+.btn-d{background:rgba(239,68,68,.06);color:#ef4444;border:1px solid rgba(239,68,68,.15);}
+.btn-sm{padding:4px 10px;font-size:10px;}.btn-ic{padding:5px 9px;font-size:13px;line-height:1;}
+.btn-g{background:rgba(22,163,74,.08);color:#16a34a;border:1px solid rgba(22,163,74,.2);}
+
+#main-app{display:none;}
+.header{background:linear-gradient(135deg,#fff,var(--ps));border-bottom:2px solid var(--pst);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;position:sticky;top:0;z-index:100;}
+.logo-g{display:flex;align-items:center;gap:12px;}
+.logo-m{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:17px;color:#fff;box-shadow:0 2px 12px rgba(233,69,96,.25);}
+.logo-t h1{font-family:var(--head);font-size:15px;text-transform:uppercase;letter-spacing:3px;}
+.logo-t .sub{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--accent);opacity:.7;margin-top:2px;}
+.hdr-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.user-badge{font-family:var(--mono);font-size:10px;color:var(--t2);background:var(--ps);padding:6px 12px;border-radius:6px;border:1px solid var(--pst);}
+
+.content{padding:20px 24px;max-width:1800px;margin:0 auto;}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.st{background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 14px;display:flex;align-items:baseline;gap:7px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.st-v{font-size:20px;font-weight:800;font-family:var(--head);}.st-l{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--tm);font-family:var(--mono);}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;padding:8px 14px;background:var(--ps);border-radius:8px;border:1px solid var(--pst);align-items:center;}
+.leg-t{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--tm);font-family:var(--mono);}
+.leg-i{display:flex;align-items:center;gap:5px;}.leg-d{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.1);}
+.leg-l{font-size:10px;font-family:var(--mono);font-weight:600;}.leg-n{font-size:8px;color:var(--tm);font-family:var(--mono);}
+
+.fbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+.fcnt{margin-left:auto;font-size:11px;color:var(--tm);font-family:var(--mono);}
+.inp,.sel,textarea.inp{width:100%;padding:8px 10px;background:#fff;border:1px solid var(--border);border-radius:5px;color:var(--t1);font-size:12px;font-family:var(--mono);outline:none;}
+.inp:focus,.sel:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(233,69,96,.08);}
+.sel{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23999' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;background-color:#fff;}
+.inp-c{max-width:240px;}.sel-c{max-width:170px;}
+.fl{display:block;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--tm);margin-bottom:4px;font-family:var(--mono);}
+
+.tw{border-radius:10px;border:1px solid var(--border);overflow-x:auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.04);}
+.th{display:grid;padding:9px 10px;background:var(--ps);border-bottom:2px solid var(--pst);gap:5px;}
+.th span{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--tm);font-family:var(--mono);cursor:pointer;user-select:none;display:flex;align-items:center;gap:3px;font-weight:600;white-space:nowrap;}
+.tr{display:grid;padding:8px 10px;gap:5px;border-bottom:1px solid rgba(0,0,0,.06);align-items:center;border-left:5px solid transparent;transition:filter .15s;}
+.tr:hover{filter:brightness(.94);}
+.tr.t-purple{background:var(--bg-purple);border-left-color:var(--c-purple);}
+.tr.t-blue{background:var(--bg-blue);border-left-color:var(--c-blue);}
+.tr.t-pink{background:var(--bg-pink);border-left-color:var(--c-pink);}
+.tr.t-yellow{background:var(--bg-yellow);border-left-color:var(--c-yellow);}
+.tr.t-green{background:var(--bg-green);border-left-color:var(--c-green);}
+.tr.t-red{background:var(--bg-red);border-left-color:var(--c-red);}
+.c{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.c-b{font-weight:700;}.c-m{font-family:var(--mono);}.c-d{color:var(--t2);}
+.c-p{font-family:var(--mono);font-weight:700;}.c-ph{color:var(--tm);font-weight:400;font-style:italic;opacity:.5;}
+.c-a{display:flex;gap:4px;}
+.ts{padding:3px 20px 3px 6px;font-size:9px;font-family:var(--mono);background:rgba(255,255,255,.7);border-radius:4px;cursor:pointer;appearance:none;font-weight:700;text-transform:uppercase;letter-spacing:.4px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%23555' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center;}
+.ts.t-purple{border:2px solid var(--c-purple);color:var(--t-purple);}
+.ts.t-blue{border:2px solid var(--c-blue);color:var(--t-blue);}
+.ts.t-pink{border:2px solid var(--c-pink);color:var(--t-pink);}
+.ts.t-yellow{border:2px solid var(--c-yellow);color:var(--t-yellow);}
+.ts.t-green{border:2px solid var(--c-green);color:var(--t-green);}
+.ts.t-red{border:2px solid var(--c-red);color:var(--t-red);}
+.gc{grid-template-columns:110px 78px 115px 1fr 92px 105px 74px 74px 74px 95px 74px 88px 88px minmax(70px,1fr) 52px;}
+.te{padding:50px 20px;text-align:center;color:var(--tm);font-size:13px;}.te .em{font-size:40px;margin-bottom:10px;}
+
+.mo{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.4);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:28px 14px;}
+.mo.open{display:flex;}
+.md{background:#fff;border:1px solid var(--border);border-radius:14px;width:100%;max-width:980px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.15);animation:su .25s ease;}
+.md-lg{max-width:1100px;}.md-sm{max-width:520px;}
+.md-t{font-family:var(--head);font-size:14px;text-transform:uppercase;letter-spacing:2px;}
+.sb2{font-size:10px;text-transform:uppercase;letter-spacing:2px;font-family:var(--mono);margin-bottom:8px;padding-bottom:4px;}
+.fg{display:grid;gap:10px;margin-bottom:16px;}
+.fg-4{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));}
+.fg-3{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));}
+.fg-top{grid-template-columns:1fr 1fr 1fr 1fr;}
+.fa{display:flex;gap:10px;justify-content:flex-end;margin-top:4px;}
+.inp-dis{background:var(--ps);color:var(--tm);cursor:not-allowed;border-color:var(--pst);}
+
+.idrop{border:2px dashed rgba(6,182,212,.35);border-radius:12px;padding:36px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(6,182,212,.03);margin-bottom:18px;}
+.idrop:hover{border-color:rgba(6,182,212,.6);background:rgba(6,182,212,.06);}
+.admin-list{max-height:400px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;}
+.admin-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);}
+.admin-row:last-child{border-bottom:none;}
+.admin-row .name{font-weight:600;font-size:13px;}.admin-row .meta{font-size:11px;color:var(--tm);font-family:var(--mono);}
+
+.pt{width:100%;border-collapse:collapse;font-size:10px;font-family:var(--mono);margin:12px 0;}
+.pt th{background:var(--ps);padding:5px 6px;text-align:left;color:var(--tm);text-transform:uppercase;letter-spacing:1px;font-size:8px;border-bottom:1px solid var(--border);}
+.pt td{padding:4px 6px;border-bottom:1px solid rgba(0,0,0,.04);color:var(--t2);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.is{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0;}
+.ist{background:var(--ps);border:1px solid var(--pst);border-radius:8px;padding:7px 12px;}
+.ist .iv{font-size:16px;font-weight:800;font-family:var(--head);color:#0891b2;}.ist .il{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:var(--tm);font-family:var(--mono);}
+
+.toast{position:fixed;bottom:20px;right:20px;z-index:600;background:#fff;border:1px solid var(--pst);border-radius:10px;padding:10px 18px;font-family:var(--mono);font-size:12px;color:var(--t1);box-shadow:0 8px 30px rgba(0,0,0,.1);display:none;}
+.toast.show{display:block;animation:su .3s ease,fo .3s ease 2.2s forwards;}
+@keyframes su{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fo{to{opacity:0;transform:translateY(10px)}}
+
+@media print{.header,.fbar,.legend,.stats,.c-a,.btn,.no-print,.ts,#login-screen{display:none!important;}body{background:#fff;}.tr{border-left-width:5px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.tr.t-purple{background:#e8dbff!important;}.tr.t-blue{background:#d4e4ff!important;}.tr.t-pink{background:#fce0ef!important;}.tr.t-yellow{background:#fef0c7!important;}.tr.t-green{background:#d1fae5!important;}.tr.t-red{background:#fecaca!important;}@page{margin:6mm;size:landscape;}}
+@media(max-width:768px){.fg-top{grid-template-columns:1fr 1fr;}.login-card{width:90%;padding:28px;}}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">DD</div>
+    <div class="login-title">Tow-In Register</div>
+    <div class="login-sub">Dent Doctor Randburg — Sign in to continue</div>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-field"><label>Username</label><input type="text" id="li-user" placeholder="Enter username" autocomplete="off"></div>
+    <div class="login-field"><label>Password</label><input type="password" id="li-pw" placeholder="Enter password"></div>
+    <button class="btn btn-p" id="login-btn" onclick="doLogin()">Sign In</button>
+    <div style="margin-top:16px;font-size:11px;color:var(--tm)">Contact your admin if you need an account</div>
+  </div>
+</div>
+
+<div id="main-app">
+  <header class="header">
+    <div class="logo-g"><div class="logo-m">DD</div><div class="logo-t"><h1>Dent Doctor Randburg</h1><div class="sub">Tow-In Control Register</div></div></div>
+    <div class="hdr-act">
+      <span class="user-badge" id="user-badge"></span>
+      <button class="btn btn-g btn-sm" onclick="openManageTow()">🚛 Tow Companies</button>
+      <button class="btn btn-s btn-sm" id="admin-btn" onclick="openUsers()" style="display:none">👥 Users</button>
+      <button class="btn btn-imp" onclick="openImport()">📂 Import Excel</button>
+      <button class="btn btn-s btn-sm no-print" onclick="exportCSV()">↓ Export</button>
+      <button class="btn btn-s btn-sm no-print" onclick="window.print()">⎙ Print</button>
+      <button class="btn btn-p" style="width:auto" onclick="openForm(null)">+ New Tow-In</button>
+      <button class="btn btn-s btn-sm" onclick="loadData()" title="Refresh">↻</button>
+      <button class="btn btn-d btn-sm" onclick="signOut()">Sign Out</button>
+    </div>
+  </header>
+  <div class="content">
+    <div class="stats" id="stats-bar"></div>
+    <div class="legend">
+      <span class="leg-t">Colour Key:</span>
+      <div class="leg-i"><div class="leg-d" style="background:#e8dbff"></div><span class="leg-l" style="color:#5b21b6">Client Drop-off</span></div>
+      <div class="leg-i"><div class="leg-d" style="background:#d4e4ff"></div><span class="leg-l" style="color:#1e40af">Towed to Us</span></div>
+      <div class="leg-i"><div class="leg-d" style="background:#fce0ef"></div><span class="leg-l" style="color:#9d174d">Directed to Us</span></div>
+      <div class="leg-i"><div class="leg-d" style="background:#fef0c7"></div><span class="leg-l" style="color:#78350f">Parts Ordered</span></div>
+      <div class="leg-i"><div class="leg-d" style="background:#d1fae5"></div><span class="leg-l" style="color:#065f46">Converted</span><span class="leg-n">(values removed)</span></div>
+      <div class="leg-i"><div class="leg-d" style="background:#fecaca"></div><span class="leg-l" style="color:#991b1b">Write-off</span><span class="leg-n">(values removed)</span></div>
+    </div>
+    <div class="fbar">
+      <input class="inp inp-c" id="search-inp" placeholder="Search reg, name, claim, make..." oninput="renderTable()">
+      <select class="sel sel-c" id="filter-type" onchange="renderTable()"><option value="All">All Types</option><option>Client Drop-off</option><option>Towed to Us</option><option>Directed to Us</option><option>Parts Ordered</option><option>Converted</option><option>Write-off</option></select>
+      <span class="fcnt" id="filter-count"></span>
+    </div>
+    <div class="tw" id="table-wrap"></div>
+  </div>
+</div>
+
+<div class="mo" id="form-modal"><div class="md" id="form-inner"></div></div>
+<div class="mo" id="import-modal"><div class="md md-lg" id="import-inner"></div></div>
+<div class="mo" id="users-modal">
+  <div class="md md-sm">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div class="md-t" style="color:var(--accent)">Manage Users</div><button class="btn btn-s btn-sm" onclick="closeModal('users-modal')">✕ Close</button></div>
+    <div class="admin-list" id="users-list"></div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+      <div style="font-size:11px;font-weight:700;margin-bottom:10px;color:var(--t2);text-transform:uppercase;letter-spacing:1px;font-family:var(--mono)">Add New User</div>
+      <div class="fg fg-3" style="margin-bottom:0">
+        <div><label class="fl">Full Name</label><input class="inp" id="nu-name" placeholder="e.g. Eki"></div>
+        <div><label class="fl">Username</label><input class="inp" id="nu-user" placeholder="e.g. eki"></div>
+        <div><label class="fl">Password</label><input class="inp" id="nu-pw" placeholder="Set password" type="password"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+        <label style="font-size:11px;color:var(--t2);display:flex;align-items:center;gap:5px"><input type="checkbox" id="nu-admin"> Make Admin</label>
+        <button class="btn btn-p" style="width:auto;margin-left:auto" onclick="addUser()">Add User</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mo" id="tow-modal">
+  <div class="md md-sm">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div class="md-t" style="color:#16a34a">🚛 Towing Companies</div><button class="btn btn-s btn-sm" onclick="closeModal('tow-modal')">✕ Close</button></div>
+    <div class="admin-list" id="tow-list"></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><input class="inp" id="new-tow-name" placeholder="Enter new towing company name..." style="flex:1"><button class="btn btn-g" onclick="addTowCo()">+ Add</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SB=sb_publishable_t9cUao0o2tisOZbXjwiGbA_DAofmzv8
+,SK=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hd21qb3NxeHRmZWV3c296YmhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyMzg4ODMsImV4cCI6MjA5NDgxNDg4M30.V-3PcRC8n_CcKTloKxTo9ozDzgYIndsoq4IqnMruCeY;
+const H={'apikey':SK,'Authorization':'Bearer '+SK};
+async function sbGet(t,q=''){const r=await fetch(`${SB}/rest/v1/${t}?${q}`,{headers:H});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function sbPost(t,d){const r=await fetch(`${SB}/rest/v1/${t}`,{method:'POST',headers:{...H,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(d)});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function sbPatch(t,q,d){const r=await fetch(`${SB}/rest/v1/${t}?${q}`,{method:'PATCH',headers:{...H,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(d)});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function sbDel(t,q){const r=await fetch(`${SB}/rest/v1/${t}?${q}`,{method:'DELETE',headers:H});if(!r.ok)throw new Error(await r.text());}
+
+let currentUser=null,records=[],towCompanies=[],sortCol='onsite_date',sortDir='desc';
+const TYPES=["Client Drop-off","Towed to Us","Directed to Us","Parts Ordered","Converted","Write-off"];
+const TM={"Client Drop-off":{cls:"t-purple",color:"#7c3aed",text:"#5b21b6"},"Towed to Us":{cls:"t-blue",color:"#2563eb",text:"#1e40af"},"Directed to Us":{cls:"t-pink",color:"#db2777",text:"#9d174d"},"Parts Ordered":{cls:"t-yellow",color:"#b45309",text:"#78350f"},"Converted":{cls:"t-green",color:"#16a34a",text:"#065f46"},"Write-off":{cls:"t-red",color:"#dc2626",text:"#991b1b"}};
+const INSURERS=["Private / Cash","OUTsurance","Discovery Insure","Santam","Hollard","MiWay","King Price","Auto & General","Momentum Short-term","Budget Insurance","First for Women","Dial Direct","Absa Insurance","FNB Insurance","Nedbank Insurance","Standard Bank Insurance","Bryte Insurance","Zurich SA","Western National","Guardrisk","Naked","Old Mutual","Momentum","Other"];
+const priceOff=t=>t==="Converted"||t==="Write-off";
+function notify(m){const t=document.getElementById('toast');t.textContent=m;t.className='toast show';setTimeout(()=>t.className='toast',2600);}
+function fmtD(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString('en-ZA',{day:'2-digit',month:'short'});}catch{return d;}}
+function fmtP(v){if(!v||v==0)return'—';return'R '+parseFloat(v).toLocaleString('en-ZA',{minimumFractionDigits:2});}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+async function simpleHash(s){const e=new TextEncoder().encode(s);const b=await crypto.subtle.digest('SHA-256',e);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+function gfn(){const n=new Date(),p=`TOW-${n.getFullYear().toString().slice(2)}${(n.getMonth()+1).toString().padStart(2,'0')}`;const c=records.filter(r=>(r.file_no||'').startsWith(p)).length;return`${p}-${(c+1).toString().padStart(3,'0')}`;}
+
+// ═══ AUTH ═══
+document.getElementById('li-pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+async function doLogin(){
+  const u=document.getElementById('li-user').value.trim().toLowerCase(),pw=document.getElementById('li-pw').value;
+  if(!u||!pw){showErr('Enter username and password');return;}
+  const btn=document.getElementById('login-btn');btn.textContent='Signing in...';btn.disabled=true;
+  try{const h=await simpleHash(pw);const r=await sbGet('users',`username=eq.${encodeURIComponent(u)}&password_hash=eq.${h}&select=*`);
+    if(!r.length){showErr('Invalid username or password');btn.textContent='Sign In';btn.disabled=false;return;}
+    currentUser=r[0];sessionStorage.setItem('dd_tow_session',JSON.stringify(currentUser));enterApp();
+  }catch(e){showErr('Connection error: '+e.message);btn.textContent='Sign In';btn.disabled=false;}}
+function showErr(m){const el=document.getElementById('login-err');el.textContent=m;el.classList.add('show');}
+function enterApp(){document.getElementById('login-screen').style.display='none';document.getElementById('main-app').style.display='block';document.getElementById('user-badge').textContent=currentUser.name+(currentUser.role==='admin'?' (Admin)':'');if(currentUser.role==='admin')document.getElementById('admin-btn').style.display='inline-flex';loadData();}
+function signOut(){sessionStorage.removeItem('dd_tow_session');currentUser=null;records=[];document.getElementById('login-screen').style.display='flex';document.getElementById('main-app').style.display='none';document.getElementById('li-user').value='';document.getElementById('li-pw').value='';document.getElementById('login-btn').textContent='Sign In';document.getElementById('login-btn').disabled=false;document.getElementById('login-err').classList.remove('show');document.getElementById('admin-btn').style.display='none';}
+(function(){const s=sessionStorage.getItem('dd_tow_session');if(s){try{currentUser=JSON.parse(s);enterApp();}catch{}}})();
+
+// ═══ LOAD ═══
+async function loadData(){try{records=await sbGet('tow_register','select=*&order=created_at.desc');towCompanies=await sbGet('tow_companies','select=*&order=name.asc');renderStats();renderTable();notify('✓ Data loaded');}catch(e){notify('Error: '+e.message);}}
+
+// ═══ TOW COMPANIES ═══
+function openManageTow(){renderTowList();openModal('tow-modal');}
+function renderTowList(){const el=document.getElementById('tow-list');if(!towCompanies.length){el.innerHTML='<div style="padding:16px;text-align:center;color:var(--tm)">No towing companies yet</div>';return;}el.innerHTML=towCompanies.map(tc=>`<div class="admin-row"><div><span class="name">🚛 ${tc.name}</span></div><button class="btn btn-d btn-sm" onclick="delTowCo(${tc.id},'${tc.name.replace(/'/g,"\\'")}')">Delete</button></div>`).join('');}
+async function addTowCo(){const inp=document.getElementById('new-tow-name'),n=inp.value.trim();if(!n){notify('Enter a name');return;}try{await sbPost('tow_companies',{name:n});towCompanies=await sbGet('tow_companies','select=*&order=name.asc');inp.value='';renderTowList();notify('✓ '+n+' added');}catch(e){notify('Error: '+e.message);}}
+async function delTowCo(id,n){if(!confirm('Delete "'+n+'"?'))return;try{await sbDel('tow_companies','id=eq.'+id);towCompanies=await sbGet('tow_companies','select=*&order=name.asc');renderTowList();notify(n+' deleted');}catch(e){notify('Error: '+e.message);}}
+
+// ═══ USERS ═══
+function openUsers(){renderUserList();openModal('users-modal');}
+async function renderUserList(){const el=document.getElementById('users-list');try{const us=await sbGet('users','select=*&order=created_at.asc');el.innerHTML=us.map(u=>`<div class="admin-row"><div><span class="name">${u.name}</span><br><span class="meta">@${u.username} · ${u.role}</span></div>${u.id===currentUser.id?'<span class="meta">You</span>':`<button class="btn btn-d btn-sm" onclick="delUser('${u.id}','${u.name.replace(/'/g,"\\'")}')">Delete</button>`}</div>`).join('');}catch(e){el.innerHTML='<div style="padding:12px;color:var(--c-red)">'+e.message+'</div>';}}
+async function addUser(){const n=document.getElementById('nu-name').value.trim(),u=document.getElementById('nu-user').value.trim().toLowerCase(),p=document.getElementById('nu-pw').value,a=document.getElementById('nu-admin').checked;if(!n||!u||!p){notify('Fill all fields');return;}try{const h=await simpleHash(p);await sbPost('users',{name:n,username:u,password_hash:h,role:a?'admin':'user'});document.getElementById('nu-name').value='';document.getElementById('nu-user').value='';document.getElementById('nu-pw').value='';document.getElementById('nu-admin').checked=false;renderUserList();notify('✓ '+n+' added');}catch(e){notify('Error: '+e.message);}}
+async function delUser(id,n){if(!confirm('Delete "'+n+'"?'))return;try{await sbDel('users','id=eq.'+id);renderUserList();notify(n+' removed');}catch(e){notify('Error: '+e.message);}}
+
+// ═══ STATS ═══
+function renderStats(){const b=document.getElementById('stats-bar');const av=records.filter(r=>!priceOff(r.file_type)&&r.job_value).reduce((s,r)=>s+(parseFloat(r.job_value)||0),0);const at=records.filter(r=>!priceOff(r.file_type)&&r.auth_amount).reduce((s,r)=>s+(parseFloat(r.auth_amount)||0),0);const pills=[{l:'Total',v:records.length,c:'var(--accent)'}];TYPES.forEach(t=>pills.push({l:t,v:records.filter(r=>r.file_type===t).length,c:TM[t].color}));pills.push({l:"Auth'd Total",v:'R '+at.toLocaleString('en-ZA',{minimumFractionDigits:2}),c:'#7c3aed'},{l:'Job Value',v:'R '+av.toLocaleString('en-ZA',{minimumFractionDigits:2}),c:'#0891b2'});b.innerHTML=pills.map(s=>`<div class="st"><span class="st-v" style="color:${s.c}">${s.v}</span><span class="st-l">${s.l}</span></div>`).join('');}
+
+// ═══ TABLE ═══
+function getFiltered(){let r=[...records];const ft=document.getElementById('filter-type').value,q=document.getElementById('search-inp').value.toLowerCase();if(ft!=='All')r=r.filter(x=>x.file_type===ft);if(q)r=r.filter(x=>[x.file_no,x.reg_no,x.make,x.model,x.owner_name,x.insurer,x.claim_no,x.tow_company].some(v=>(v||'').toLowerCase().includes(q)));r.sort((a,b)=>{let av=a[sortCol]||'',bv=b[sortCol]||'';if(sortCol==='job_value'||sortCol==='auth_amount'){av=parseFloat(av)||0;bv=parseFloat(bv)||0;return sortDir==='asc'?av-bv:bv-av;}return sortDir==='asc'?String(av).localeCompare(String(bv)):String(bv).localeCompare(String(av));});return r;}
+function toggleSort(c){if(sortCol===c)sortDir=sortDir==='asc'?'desc':'asc';else{sortCol=c;sortDir='asc';}renderTable();}
+function renderTable(){const f=getFiltered();document.getElementById('filter-count').textContent=f.length+' file'+(f.length!==1?'s':'');
+  const cols=[{k:'file_type',l:'Status'},{k:'onsite_date',l:'Onsite'},{k:'owner_name',l:'Name'},{k:'model',l:'Vehicle'},{k:'reg_no',l:'Reg No'},{k:'insurer',l:'Insurance'},{k:'quote_done',l:'Quote'},{k:'assess_done',l:'Assessed'},{k:'auth_date',l:'Auth Date'},{k:'tow_company',l:'Tow Co.'},{k:'parts_date',l:'Parts Ord.'},{k:'auth_amount',l:'Auth Amt'},{k:'job_value',l:'Job Value'},{k:'notes',l:'Notes'},{k:'_a',l:''}];
+  let html='<div class="th gc">'+cols.map(c=>`<span onclick="${c.k[0]!=='_'?`toggleSort('${c.k}')`:'void(0)'}">${c.l}${sortCol===c.k?`<span style="color:var(--accent);font-size:8px;margin-left:2px">${sortDir==='asc'?'▲':'▼'}</span>`:''}</span>`).join('')+'</div>';
+  if(!f.length)html+=`<div class="te"><div class="em">🚗</div>${records.length===0?"No files yet — click '+ New Tow-In' or '📂 Import Excel'":"No files match"}</div>`;
+  else f.forEach(r=>{const tm=TM[r.file_type]||TM['Towed to Us'];const po=priceOff(r.file_type);
+    html+=`<div class="tr gc ${tm.cls}"><select class="ts ${tm.cls}" onchange="changeType(${r.id},this.value)">${TYPES.map(t=>`<option${t===r.file_type?' selected':''}>${t}</option>`).join('')}</select><span class="c c-m c-d">${fmtD(r.onsite_date)}</span><span class="c c-b">${r.owner_name||'—'}</span><span class="c c-d">${[r.make,r.model].filter(Boolean).join(' ')||'—'}</span><span class="c c-m c-b">${r.reg_no||'—'}</span><span class="c c-d" style="font-size:10px">${r.insurer||'—'}</span><span class="c c-m c-d">${fmtD(r.quote_done)}</span><span class="c c-m c-d">${fmtD(r.assess_done)}</span><span class="c c-m c-d">${fmtD(r.auth_date)}</span><span class="c c-d" style="font-size:10px">${r.tow_company||'—'}</span><span class="c c-m c-d">${fmtD(r.parts_date)}</span><span class="c c-p ${po?'c-ph':''}">${po?'—':fmtP(r.auth_amount)}</span><span class="c c-p ${po?'c-ph':''}">${po?'—':fmtP(r.job_value)}</span><span class="c c-d" style="font-size:10px">${r.notes||'—'}</span><div class="c-a"><button class="btn btn-s btn-ic btn-sm" onclick="openForm(${r.id})" title="Edit">✎</button><button class="btn btn-d btn-ic btn-sm" onclick="delRecord(${r.id},'${(r.file_no||'').replace(/'/g,"\\'")}')" title="Delete" style="opacity:.7">✕</button></div></div>`;
+  });document.getElementById('table-wrap').innerHTML=html;}
+async function changeType(id,t){const u={file_type:t,updated_at:new Date().toISOString()};if(priceOff(t)){u.job_value=0;u.auth_amount=0;}try{await sbPatch('tow_register','id=eq.'+id,u);const r=records.find(x=>x.id===id);if(r){r.file_type=t;if(priceOff(t)){r.job_value=0;r.auth_amount=0;}}renderStats();renderTable();notify('→ '+t);}catch(e){notify('Error: '+e.message);}}
+async function delRecord(id,fn){if(!confirm('Delete '+fn+'?'))return;try{await sbDel('tow_register','id=eq.'+id);records=records.filter(r=>r.id!==id);renderStats();renderTable();notify('✓ '+fn+' deleted');}catch(e){notify('Error: '+e.message);}}
+
+// ═══ FORM ═══
+function openForm(id){
+  const r=id?records.find(x=>x.id===id):null;const isNew=!r;const d=r||{file_type:'Towed to Us',onsite_date:new Date().toISOString().split('T')[0],file_no:gfn()};const tm=TM[d.file_type||'Towed to Us'];
+  const towOpts=towCompanies.map(tc=>`<option${tc.name===d.tow_company?' selected':''}>${tc.name}</option>`).join('');
+  const po=priceOff(d.file_type);
+  document.getElementById('form-inner').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><div class="md-t" style="color:${tm.text}">${isNew?'Log New Tow-In':'Edit '+d.file_no}</div><div style="font-family:var(--mono);font-size:13px;color:${tm.text}">${d.file_no||''}</div></div>
+    <div class="sb2" style="color:${tm.color}88;border-bottom:1px solid ${tm.color}22">Status & Value</div>
+    <div class="fg fg-top"><div><label class="fl">File Type</label><select class="sel" id="f-type">${TYPES.map(t=>`<option${t===d.file_type?' selected':''}>${t}</option>`).join('')}</select></div><div><label class="fl">Onsite Date</label><input class="inp" type="date" id="f-onsite" value="${d.onsite_date||''}"></div><div><label class="fl">Auth Amount (R)</label>${po?'<div class="inp inp-dis">N/A</div>':`<input class="inp" type="number" step="0.01" id="f-authamt" placeholder="0.00" value="${d.auth_amount||''}">`}</div><div><label class="fl">Job Value (R)</label>${po?'<div class="inp inp-dis">N/A</div>':`<input class="inp" type="number" step="0.01" id="f-value" placeholder="0.00" value="${d.job_value||''}">`}</div></div>
+    <div class="sb2" style="color:${tm.color}88;border-bottom:1px solid ${tm.color}22">Vehicle</div>
+    <div class="fg fg-4">${[['Registration','reg',d.reg_no,'GP 123-456'],['Make','make',d.make,'Toyota'],['Model','model',d.model,'Hilux'],['Year','year',d.year,'2023'],['Colour','colour',d.colour,'White'],['VIN','vin',d.vin,'']].map(([l,f,v,p])=>`<div><label class="fl">${l}</label><input class="inp" id="f-${f}" value="${v||''}" placeholder="${p}"></div>`).join('')}</div>
+    <div class="sb2" style="color:${tm.color}88;border-bottom:1px solid ${tm.color}22">Owner / Client</div>
+    <div class="fg fg-3"><div><label class="fl">Name</label><input class="inp" id="f-name" value="${d.owner_name||''}" placeholder="Full name"></div><div><label class="fl">Cell</label><input class="inp" id="f-cell" value="${d.owner_cell||''}"></div><div><label class="fl">Email</label><input class="inp" id="f-email" value="${d.owner_email||''}"></div></div>
+    <div class="sb2" style="color:${tm.color}88;border-bottom:1px solid ${tm.color}22">Insurance & Towing</div>
+    <div class="fg fg-4"><div><label class="fl">Insurance</label><select class="sel" id="f-insurer"><option value="">Select</option>${INSURERS.map(i=>`<option${i===d.insurer?' selected':''}>${i}</option>`).join('')}</select></div><div><label class="fl">Claim No.</label><input class="inp" id="f-claim" value="${d.claim_no||''}"></div><div><label class="fl">Towing Company</label><select class="sel" id="f-towco"><option value="">Select</option>${towOpts}</select></div><div><label class="fl">Tow Driver</label><input class="inp" id="f-towdrv" value="${d.tow_driver||''}"></div></div>
+    <div class="sb2" style="color:${tm.color}88;border-bottom:1px solid ${tm.color}22">Key Dates</div>
+    <div class="fg fg-4"><div><label class="fl">Quote Done</label><input class="inp" type="date" id="f-quote" value="${d.quote_done||''}"></div><div><label class="fl">Assessment Done</label><input class="inp" type="date" id="f-assess" value="${d.assess_done||''}"></div><div><label class="fl">Auth Date</label><input class="inp" type="date" id="f-auth" value="${d.auth_date||''}"></div><div><label class="fl">Parts Ordered</label><input class="inp" type="date" id="f-parts" value="${d.parts_date||''}"></div></div>
+    <div class="sb2" style="color:${tm.color}88;border-bottom:1px solid ${tm.color}22">Notes</div>
+    <div style="margin-bottom:18px"><textarea class="inp" style="min-height:50px;resize:vertical" id="f-notes">${d.notes||''}</textarea></div>
+    <div class="fa"><button class="btn btn-s" onclick="closeModal('form-modal')">Cancel</button><button class="btn btn-p" style="width:auto;background:${tm.color}" onclick="saveForm(${id||'null'})">${isNew?'✓ Log Tow-In':'✓ Update'}</button></div>`;
+  openModal('form-modal');}
+
+async function saveForm(id){
+  const ft=document.getElementById('f-type').value,po=priceOff(ft);
+  const data={file_type:ft,onsite_date:document.getElementById('f-onsite').value,file_no:id?records.find(r=>r.id===id)?.file_no:gfn(),
+    reg_no:(document.getElementById('f-reg').value||'').toUpperCase(),make:document.getElementById('f-make').value,model:document.getElementById('f-model').value,
+    year:document.getElementById('f-year').value,colour:document.getElementById('f-colour').value,vin:(document.getElementById('f-vin').value||'').toUpperCase(),
+    owner_name:document.getElementById('f-name').value,owner_cell:document.getElementById('f-cell').value,owner_email:document.getElementById('f-email').value,
+    insurer:document.getElementById('f-insurer').value,claim_no:document.getElementById('f-claim').value,tow_company:document.getElementById('f-towco').value,tow_driver:document.getElementById('f-towdrv').value,
+    quote_done:document.getElementById('f-quote').value,assess_done:document.getElementById('f-assess').value,auth_date:document.getElementById('f-auth').value,parts_date:document.getElementById('f-parts').value,
+    auth_amount:po?0:(parseFloat(document.getElementById('f-authamt')?.value)||0),job_value:po?0:(parseFloat(document.getElementById('f-value')?.value)||0),
+    notes:document.getElementById('f-notes').value,updated_at:new Date().toISOString()};
+  try{if(id){await sbPatch('tow_register','id=eq.'+id,data);notify('✓ Updated');}else{data.logged_by=currentUser.name;await sbPost('tow_register',data);notify('✓ Logged');}closeModal('form-modal');await loadData();}catch(e){notify('Error: '+e.message);}}
+
+// ═══ IMPORT — MATCHED TO YOUR EXACT SHEET ═══
+function openImport(){
+  document.getElementById('import-inner').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><div class="md-t" style="color:#0891b2">Import Tow-In Sheet</div><button class="btn btn-s btn-sm" onclick="closeModal('import-modal')">✕ Close</button></div>
+    <div class="idrop" id="idrop-zone" onclick="document.getElementById('imp-file').click()">
+      <div style="font-size:34px;margin-bottom:8px">📂</div><div style="font-size:14px;font-weight:600">Drop your Excel or CSV file here</div>
+      <div style="font-size:11px;color:var(--tm);font-family:var(--mono)">Supports .xlsx, .xls, .csv</div>
+    </div>
+    <input type="file" id="imp-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="processFile(this.files[0])">
+    <div style="font-size:12px;color:var(--tm);line-height:1.7"><strong style="color:var(--t2)">Your sheet will be auto-detected:</strong><br>
+    • Column headers like "Date on site", "Client", "Vehicle Model", "Registration", etc. are matched automatically<br>
+    • Status text ("Directed tow", "Towed to us", "Write off", "converted") → correct colour<br>
+    • Excel row colours (green, blue, red, yellow, purple) → correct file type<br>
+    • "Parts Ordered" text in the parts column → yellow (Parts Ordered)</div>`;
+  openModal('import-modal');
+
+  const fileInput=document.getElementById('imp-file');
+  const dropZone=document.getElementById('idrop-zone');
+  if(fileInput)fileInput.value='';
+  if(!dropZone)return;
+
+  ['dragenter','dragover'].forEach(evt=>dropZone.addEventListener(evt,e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.style.borderColor='rgba(6,182,212,.85)';
+    dropZone.style.background='rgba(6,182,212,.08)';
+  }));
+
+  ['dragleave','dragend','drop'].forEach(evt=>dropZone.addEventListener(evt,e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.style.borderColor='';
+    dropZone.style.background='';
+  }));
+
+  dropZone.addEventListener('drop',e=>{
+    const file=e.dataTransfer&&e.dataTransfer.files?e.dataTransfer.files[0]:null;
+    if(file)processFile(file);
+  });
+}
+
+function parseD(v){if(!v)return'';if(typeof v==='number'){const d=new Date((v-25569)*86400*1000);if(!isNaN(d))return d.toISOString().split('T')[0];}const s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m){let[,dd,mm,yy]=m;if(yy.length===2)yy=(parseInt(yy)>50?'19':'20')+yy;return yy+'-'+mm.padStart(2,'0')+'-'+dd.padStart(2,'0');}try{const d=new Date(s);if(!isNaN(d)&&d.getFullYear()>1950)return d.toISOString().split('T')[0];}catch{}return'';}
+
+// Excel colour RGB → file type
+const COLOR_MAP={
+  'FF7030A0':'Client Drop-off',  // purple
+  '7030A0':'Client Drop-off',
+  'FF00B0F0':'Towed to Us',      // light blue
+  '00B0F0':'Towed to Us',
+  'FFFF00FF':'Directed to Us',   // magenta/pink
+  'FF00B050':'Parts Ordered',    // bright green (most rows have parts ordered)
+  '00B050':'Parts Ordered',
+  'FFFFFF00':'Write-off',        // yellow in original = write off
+  'FFFF00':'Write-off',
+  'FFFF0000':'Write-off',        // red
+  'FF0000':'Write-off',
+  'FF008000':'Converted',        // dark green
+  '008000':'Converted',
+  '00FF00':'Converted',
+};
+
+// Text in status column → file type
+function detectTypeFromText(txt){
+  if(!txt)return null;
+  const t=txt.toLowerCase().trim();
+  if(t.includes('write')||t.includes('w/o')||t.includes('total loss'))return'Write-off';
+  if(t.includes('convert')||t.includes('completed')||t.includes('closed')||t.includes('done'))return'Converted';
+  if(t.includes('direct'))return'Directed to Us';
+  if(t.includes('towed')||t.includes('tow to')||t.includes('tow in'))return'Towed to Us';
+  if(t.includes('drop')||t.includes('client drop'))return'Client Drop-off';
+  if(t.includes('parts'))return'Parts Ordered';
+  return null;
+}
+
+function processFile(file){
+  if(!file)return;
+  const nm=(file.name||'').toLowerCase();
+  if(!(/\.(xlsx|xls|csv)$/i.test(nm))){alert('Please select an Excel or CSV file (.xlsx, .xls, .csv).');return;}
+  const rd=new FileReader();
+  rd.onload=function(e){
+    try{
+      const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',cellStyles:true,cellDates:false});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const range=XLSX.utils.decode_range(ws['!ref']||'A1');
+      const json=XLSX.utils.sheet_to_json(ws,{defval:''});
+      if(!json.length){alert('No data found.');return;}
+
+      // Read cell colours for each row
+      const rowColors={};
+      for(let r=range.s.r+1;r<=range.e.r;r++){
+        for(let c=range.s.c;c<=Math.min(range.s.c+1,range.e.c);c++){
+          const ref=XLSX.utils.encode_cell({r,c});
+          const cell=ws[ref];
+          if(cell&&cell.s){
+            const fg=cell.s.fgColor||cell.s.bgColor;
+            if(fg&&fg.rgb&&fg.rgb!=='000000'&&fg.rgb!=='FFFFFF'&&fg.rgb!=='00000000'){
+              rowColors[r-range.s.r-1]=fg.rgb;break;
+            }
+          }
+        }
+      }
+
+      // Get headers
+      const hdrs=Object.keys(json[0]);
+      // Auto-map headers to our fields
+      const hdrMap={};
+      hdrs.forEach(h=>{
+        const hl=h.toLowerCase().trim();
+        if(hl.includes('date on site')||hl.includes('date in')||hl==='date'||hl.includes('onsite'))hdrMap.onsite_date=h;
+        else if(hl.includes('qoute')||hl.includes('quote'))hdrMap.quote_done=h;
+        else if(hl==='client'||hl.includes('client name')||hl.includes('owner')||hl==='name'||hl.includes('insured'))hdrMap.owner_name=h;
+        else if(hl.includes('vehicle')||hl.includes('make')||hl.includes('model'))hdrMap.make=h;
+        else if(hl.includes('registration')||hl.includes('reg'))hdrMap.reg_no=h;
+        else if(hl.includes('insurance')||hl.includes('insurer'))hdrMap.insurer=h;
+        else if(hl.includes('assessment')||hl.includes('assessed'))hdrMap.assess_done=h;
+        else if(hl.includes('authorization')||hl.includes('authorisation')||hl.includes('auth'))hdrMap.auth_date=h;
+        else if(hl.includes('towing')||hl.includes('tow co'))hdrMap.tow_company=h;
+        else if(hl.includes('parts'))hdrMap.parts_date=h;
+        else if(hl.includes('job value')||hl.includes('value')||hl.includes('price')||hl.includes('cost'))hdrMap.job_value=h;
+        else if(hl.includes('drop off')||hl.includes('status')||hl.includes('type'))hdrMap.status=h;
+        else if(hl.includes('note'))hdrMap.notes=h;
+      });
+
+      // Build records
+      const preview=json.map((row,idx)=>{
+        if(!row[hdrMap.owner_name]&&!row[hdrMap.reg_no]&&!row[hdrMap.make])return null;
+
+        const rec={logged_by:currentUser?.name||'Import'};
+        rec.onsite_date=parseD(row[hdrMap.onsite_date]);
+        rec.quote_done=parseD(row[hdrMap.quote_done]);
+        rec.owner_name=String(row[hdrMap.owner_name]||'').trim();
+        rec.make=String(row[hdrMap.make]||'').trim();
+        rec.model='';
+        rec.reg_no=String(row[hdrMap.reg_no]||'').trim().toUpperCase();
+        rec.insurer=String(row[hdrMap.insurer]||'').trim();
+        rec.assess_done=parseD(row[hdrMap.assess_done]);
+        rec.auth_date=parseD(row[hdrMap.auth_date]);
+        rec.tow_company=String(row[hdrMap.tow_company]||'').trim();
+        rec.parts_date='';
+        rec.auth_amount=0;
+        rec.job_value=parseFloat(row[hdrMap.job_value])||0;
+        rec.notes=String(row[hdrMap.notes]||'').trim();
+
+        // Parts column: extract date from text like "PARTS ORDERED 27/02/26"
+        const partsRaw=String(row[hdrMap.parts_date]||'').trim();
+        if(partsRaw){
+          const dm=partsRaw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+          if(dm){let[,dd,mm,yy]=dm;if(yy.length===2)yy='20'+yy;rec.parts_date=yy+'-'+mm.padStart(2,'0')+'-'+dd.padStart(2,'0');}
+        }
+
+        // Detect file type: 1) status text, 2) parts text, 3) Excel colour, 4) default
+        const statusText=String(row[hdrMap.status]||'').trim();
+        let fileType=detectTypeFromText(statusText);
+
+        if(!fileType&&partsRaw.toLowerCase().includes('parts'))fileType='Parts Ordered';
+        if(!fileType){const clr=rowColors[idx];if(clr){const mapped=COLOR_MAP[clr]||COLOR_MAP[clr.replace(/^FF/,'')];if(mapped)fileType=mapped;}}
+        if(!fileType)fileType='Towed to Us';
+
+        rec.file_type=fileType;
+        if(priceOff(fileType)){rec.job_value=0;rec.auth_amount=0;}
+        if(!rec.onsite_date)rec.onsite_date=new Date().toISOString().split('T')[0];
+        rec.file_no=gfn()+'I'+(idx+1);
+        return rec;
+      }).filter(Boolean);
+
+      showPreview(preview,file.name);
+    }catch(err){alert('Error reading file: '+err.message);}
+  };
+  rd.readAsArrayBuffer(file);
+}
+
+function showPreview(preview,fname){
+  const bgMap={"Client Drop-off":"#e8dbff","Towed to Us":"#d4e4ff","Directed to Us":"#fce0ef","Parts Ordered":"#fef0c7","Converted":"#d1fae5","Write-off":"#fecaca"};
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><div class="md-t" style="color:#0891b2">Preview Import — ${fname}</div><button class="btn btn-s btn-sm" onclick="closeModal('import-modal')">✕ Close</button></div>`;
+  html+=`<div class="is">${[{l:'Total',v:preview.length,c:'#0891b2'},...TYPES.map(t=>({l:t,v:preview.filter(r=>r.file_type===t).length,c:TM[t].color}))].map(s=>`<div class="ist"><div class="iv" style="color:${s.c}">${s.v}</div><div class="il">${s.l}</div></div>`).join('')}</div>`;
+  html+=`<div style="font-size:11px;color:var(--tm);margin-bottom:8px;font-family:var(--mono)">Showing first ${Math.min(preview.length,30)} of ${preview.length}. Each row is colour-coded by detected type.</div>`;
+  html+=`<div style="max-height:380px;overflow-y:auto;border:1px solid var(--border);border-radius:8px"><table class="pt"><thead><tr><th>File</th><th>Date</th><th>Client</th><th>Vehicle</th><th>Reg</th><th>Insurance</th><th>Tow Co.</th><th>Parts</th><th>Type</th><th>Value</th></tr></thead><tbody>`;
+  preview.slice(0,30).forEach(r=>{const tm=TM[r.file_type];
+    html+=`<tr style="border-left:4px solid ${tm.color};background:${bgMap[r.file_type]}"><td style="color:${tm.text};font-weight:700">${r.file_no}</td><td>${r.onsite_date}</td><td style="font-weight:600">${r.owner_name||'—'}</td><td>${r.make||'—'}</td><td style="font-weight:700">${r.reg_no||'—'}</td><td>${r.insurer||'—'}</td><td>${r.tow_company||'—'}</td><td>${fmtD(r.parts_date)}</td><td style="color:${tm.text};font-weight:700">${r.file_type}</td><td>${priceOff(r.file_type)?'—':r.job_value?'R'+r.job_value:'—'}</td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+  html+=`<div class="fa" style="margin-top:16px"><button class="btn btn-s" onclick="openImport()">← Back</button><button class="btn btn-p" style="background:#0891b2" onclick="doImport()">✓ Import ${preview.length} Records</button></div>`;
+  document.getElementById('import-inner').innerHTML=html;
+  window._impPreview=preview;
+}
+
+async function doImport(){
+  const pv=window._impPreview;if(!pv||!pv.length)return;
+  try{for(let i=0;i<pv.length;i+=50)await sbPost('tow_register',pv.slice(i,i+50));
+    closeModal('import-modal');await loadData();notify('✓ '+pv.length+' records imported');
+  }catch(e){notify('Error: '+e.message);}}
+
+// ═══ EXPORT ═══
+function exportCSV(){const f=getFiltered();const h=['File No','Type','Onsite Date','Name','Make','Model','Registration','Insurance','Quote Done','Assessment Done','Auth Date','Tow Company','Parts Ordered','Auth Amount','Job Value','Notes'];const rows=f.map(r=>[r.file_no,r.file_type,r.onsite_date,r.owner_name,r.make,r.model,r.reg_no,r.insurer,r.quote_done,r.assess_done,r.auth_date,r.tow_company,r.parts_date,priceOff(r.file_type)?'':r.auth_amount,priceOff(r.file_type)?'':r.job_value,r.notes]);const csv=[h,...rows].map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');const b=new Blob([csv],{type:'text/csv'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='DentDoctor_TowRegister_'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(u);notify('✓ Exported');}
+</script>
+</body>
+</html>
